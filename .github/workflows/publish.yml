@@ -1,0 +1,68 @@
+name: Publish portfolio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore public portfolio files
+        if: ${{ hashFiles('portfolio.bin') != '' }}
+        run: |
+          python -m pip install cryptography
+          python - <<'PY'
+          import base64, gzip, json
+          from pathlib import Path
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          p = Path("portfolio.bin")
+          key = base64.urlsafe_b64decode("1SL6Aawzkf5HjKYe9nE7HT4vg-E0nriB-ljht5NgMp4=")
+          b = p.read_bytes()
+          files = json.loads(gzip.decompress(AESGCM(key).decrypt(b[:12], b[12:], None)))
+          for name, (_, encoded) in files.items():
+              target = Path(name)
+              if target.is_absolute() or ".." in target.parts or target.parts[0].startswith("."):
+                  raise ValueError("Unexpected file path")
+              data = base64.b64decode(encoded)
+              if name == "works.js":
+                  data = data.replace(b"file => mediaURLs['img/' + (typeof file === 'number' ? file + '.webp' : file)];", b"file => 'img/' + (typeof file === 'number' ? file + '.webp' : file);")
+              if name == "gallery.js":
+                  data = data.replace(b"=>mediaURLs['img/cam/'", b"=>'img/cam/'").replace(b"+'.webp'];", b"+'.webp';")
+              if name == "index.html":
+                  data = data.replace(b"<title>", b'<meta name="robots" content="noindex,nofollow,noimageindex"><title>', 1)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+          Path(".nojekyll").touch()
+          p.unlink()
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish portfolio without an access key"
+          git push
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          cp *.html *.js *.css *.svg .nojekyll _site/
+          cp -r img _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
