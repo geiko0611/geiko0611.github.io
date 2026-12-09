@@ -1,27 +1,58 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noimageindex"><meta name="referrer" content="origin"><title>Portfolio</title>
-<style>body{margin:0;background:#050508;color:#ddd;font:16px/1.8 sans-serif;display:grid;place-items:center;height:100dvh}p{padding:2em}iframe{border:0;width:100%;height:100dvh}</style>
-<p role="status">共有リンクを末尾まで含めて開いてください。</p>
-<script>
-(async()=>{
- const msg=document.querySelector('p'),key=location.hash.slice(1);
- if(!/^[a-zA-Z0-9_-]{43}$/.test(key))return;
- const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
- try{
- msg.textContent='作品を読み込んでいます…';
- const k=await crypto.subtle.importKey('raw',bytes(key.replace(/-/g,'+').replace(/_/g,'/')),'AES-GCM',false,['decrypt']);
- const r=await fetch('portfolio.bin');if(!r.ok)throw Error();
- const b=new Uint8Array(await r.arrayBuffer());
- const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
- const files=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
- let html=new TextDecoder().decode(bytes(files['index.html'][1])),urls={};
- for(const [name,[type,data]] of Object.entries(files)){
- if(name==='index.html')continue;
- const url=urls[name]=URL.createObjectURL(new Blob([bytes(data)],{type}));
- html=html.replaceAll('"'+name+'"','"'+url+'"');
- }
- const frame=document.createElement('iframe');frame.title='Portfolio';frame.allow='fullscreen; autoplay; encrypted-media';
- frame.srcdoc=html.replace('</head>','<script>const mediaURLs='+JSON.stringify(urls)+';<\/script></head>');
- document.body.replaceChildren(frame);
- }catch(e){msg.textContent='作品を開けませんでした。通信環境と共有リンクの末尾をご確認ください。'}
-})();
-</script></html>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050508"><meta name="robots" content="noindex,nofollow,noimageindex"><title>Kaisei Niida — Media Design Portfolio</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head>
+<body><header><a class="brand" href="#top" aria-label="トップへ"><img src="icon.svg" alt="">Portfolio</a><nav><a href="#works">Works</a><a href="#about">About</a><a href="#tools">Tools</a><button id="sound" aria-pressed="false"><i><b></b><b></b><b></b><b></b><b></b></i>Sound <span>Off</span></button></nav></header>
+<main><section id="top" aria-label="星空"><canvas id="sky" aria-hidden="true"></canvas><div class="center"><button id="planet" aria-label="惑星に触れて星を散らす"><canvas id="orb"></canvas></button><h1>KAISEI NIIDA</h1><div class="sub">MEDIA DESIGN PORTFOLIO</div></div>
+<div class="base"><a href="#works" class="scroll">Scroll</a><div class="switch"><span id="count" aria-live="polite">01</span><em>/</em>03<button id="prev" aria-label="前の惑星"></button><button id="next" aria-label="次の惑星"></button></div></div></section>
+<section id="works" class="wrap"><h2>Works</h2><div id="grid"></div></section>
+<section id="about" class="wrap"><h2>About</h2><div class="bio"><button id="photo" aria-label="プロフィール写真を切り替える"><img src="img/blue.webp" alt="新居田快聖"><img src="img/smile.webp" alt=""><span>Change photo</span></button><div><h3>新居田 快聖</h3>Kaisei Niida<p>九州大学大学院 芸術工学府<br>メディアデザインコース</p><p>「人の心は、どんなときに動くのか」</p><p>この問いを原動力に、面白そうだと思ったことに、ジャンルを問わず飛び込んできました。</p><p>大学院ではメディアデザインを専攻し、映像やテクノロジーを使った体験を、企画から実装まで手がけています。自主映画をつくったり、舞台照明の演出を指揮したり、バンドで歌ったりもしています。</p><p>人の感じ方や行動から体験を考えるデザイナー。アイデアを技術で形にするエンジニア。自ら表現し、人の心を動かそうとするクリエイター。この三つの視点を行き来しながら、新しい体験をつくれることが私の強みです。</p><p>モットーは「迷ったら面白い方へ」。<br>最近は、漫才にも挑戦中です。</p><a class="favorites-link" href="#favorites">好きなもの・ことを見る</a></div></div></section>
+<section id="favorites" class="wrap" aria-labelledby="favorites-title">
+  <h2 id="favorites-title">Favorites</h2>
+  <p class="favorites-intro">好きなもの・こと</p>
+  <ul class="favorites-grid">
+    <li>
+      <button class="favorite" type="button" aria-controls="favorite-horror" aria-expanded="false">
+        <span class="favorite-image"><img src="img/favorites/horror.webp" width="512" height="512" loading="lazy" alt=""></span>
+        <span class="favorite-name">ホラー</span>
+      </button>
+      <p id="favorite-horror" class="favorite-description" aria-hidden="true">ホラーの中でも、じわじわ怖くなるJホラーや、実話のように見せるモキュメンタリーが好きです。</p>
+    </li>
+    <li>
+      <button class="favorite" type="button" aria-controls="favorite-flowers" aria-expanded="false">
+        <span class="favorite-image"><img src="img/favorites/flowers.webp" width="512" height="512" loading="lazy" alt=""></span>
+        <span class="favorite-name">花</span>
+      </button>
+      <p id="favorite-flowers" class="favorite-description" aria-hidden="true">花が好きで、たまに花屋さんに立ち寄って、自分で選んで買います。</p>
+    </li>
+    <li>
+      <button class="favorite" type="button" aria-controls="favorite-music" aria-expanded="false">
+        <span class="favorite-image"><img src="img/favorites/music.webp" width="512" height="512" loading="lazy" alt=""></span>
+        <span class="favorite-name">音楽</span>
+      </button>
+      <p id="favorite-music" class="favorite-description" aria-hidden="true">高校まで音楽活動をしていました。今はボーカルを続けています。</p>
+    </li>
+    <li>
+      <button class="favorite" type="button" aria-controls="favorite-film" aria-expanded="false">
+        <span class="favorite-image"><img src="img/favorites/film.webp" width="512" height="512" loading="lazy" alt=""></span>
+        <span class="favorite-name">映画</span>
+      </button>
+      <p id="favorite-film" class="favorite-description" aria-hidden="true">観るのも作るのも大好きです。特に好きなのは、スタンリー・キューブリックの作品です。</p>
+    </li>
+    <li>
+      <button class="favorite" type="button" aria-controls="favorite-comedy" aria-expanded="false">
+        <span class="favorite-image"><img src="img/favorites/comedy.webp" width="512" height="512" loading="lazy" alt=""></span>
+        <span class="favorite-name">お笑い</span>
+      </button>
+      <p id="favorite-comedy" class="favorite-description" aria-hidden="true">お笑いを観るのが好きで、最近はコンビを組んで漫才にも挑戦しています。</p>
+    </li>
+    <li>
+      <button class="favorite" type="button" aria-controls="favorite-museum" aria-expanded="false">
+        <span class="favorite-image"><img src="img/favorites/museum.webp" width="512" height="512" loading="lazy" alt=""></span>
+        <span class="favorite-name">美術館</span>
+      </button>
+      <p id="favorite-museum" class="favorite-description" aria-hidden="true">旅先では、近くにどんな美術館があるか、つい探してしまいます。</p>
+    </li>
+  </ul>
+</section>
+<section id="tools" class="wrap"><h2>Tools</h2><div class="tool-set"><section class="tool-group"><h3>Interactive</h3><div class="tool-jp">インタラクション</div><ul><li><span class="tool-icon"><img src="img/tools/unity.svg" width="48" height="48" loading="lazy" alt=""></span><div><span class="tool-name">Unity</span><span class="tool-use">視点に合わせて変わる立体映像の実装</span></div></li><li><span class="tool-icon"><img src="img/tools/csharp.svg" width="48" height="48" loading="lazy" alt=""></span><div><span class="tool-name">C#</span><span class="tool-use">センサーの値を映像の動きに変換</span></div></li><li><span class="tool-icon"><img src="img/tools/touchdesigner.png" width="48" height="48" loading="lazy" alt=""></span><div><span class="tool-name">TouchDesigner</span><span class="tool-use">リアルタイム映像の制作</span></div></li></ul></section><section class="tool-group"><h3>3D & Motion</h3><div class="tool-jp">立体・映像制作</div><ul><li><span class="tool-icon"><img src="img/tools/blender.svg" width="48" height="48" loading="lazy" alt=""></span><div><span class="tool-name">Blender</span><span class="tool-use">3Dモデリングと空間の構築</span></div></li><li><span class="tool-icon"><img src="img/tools/aftereffects.svg" width="48" height="48" loading="lazy" alt=""></span><div><span class="tool-name">After Effects</span><span class="tool-use">映像合成・モーショングラフィックス</span></div></li><li><span class="tool-icon"><img src="img/tools/premiere.svg" width="48" height="48" loading="lazy" alt=""></span><div><span class="tool-name">Premiere Pro</span><span class="tool-use">短編映画や記録映像の編集</span></div></li></ul></section><section class="tool-group"><h3>Graphic & UI</h3><div class="tool-jp">グラフィック・UI</div><ul><li><span class="tool-icon"><img src="img/tools/photoshop.svg" width="48" height="48" loading="lazy" alt=""></span><div><span class="tool-name">Photoshop</span><span class="tool-use">写真のレタッチ・画像合成</span></div></li><li><span class="tool-icon"><img src="img/tools/illustrator.svg" width="48" height="48" loading="lazy" alt=""></span><div><span class="tool-name">Illustrator</span><span class="tool-use">ポスターや文字のデザイン</span></div></li><li><span class="tool-icon"><img src="img/tools/figma.svg" width="48" height="48" loading="lazy" alt=""></span><div><span class="tool-name">Figma</span><span class="tool-use">画面設計・操作できる試作品の制作</span></div></li></ul></section></div></section></main>
+<footer>© Kaisei Niida 2026<a href="#top">Back to top</a></footer>
+<dialog aria-labelledby="title"><button id="close" aria-label="閉じる">×</button><article></article></dialog>
+<script src="scenes.js"></script><script src="gallery.js"></script><script src="works.js"></script><script src="space.js"></script><script src="favorites.js"></script></body></html>

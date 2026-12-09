@@ -1,0 +1,12 @@
+Unity, C#, Blender, Figma
+https://github.com/devicons/devicon/tree/master/icons
+See devicon-license.txt.
+
+After Effects, Premiere Pro, Photoshop, Illustrator
+https://github.com/gilbarbara/logos/tree/main/logos
+
+TouchDesigner
+https://github.com/TouchDesigner.png
+Organization avatar used by Derivative.
+
+All product names and marks belong to their respective owners.
